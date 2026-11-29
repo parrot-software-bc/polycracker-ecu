@@ -5,21 +5,20 @@ import platform
 import shutil
 import subprocess
 import sys
-import urllib.error
 import urllib.request
-import uuid
 import zipfile
 from pathlib import Path
 
 from . import __version__
 
+BINARY_RELEASE = "1.1.1"
+
 RELEASE_URL = (
     "https://github.com/parrot-software-bc/polycracker-ecu/"
-    "releases/download/v1.1.1/polycracker-ecu-v1.1.1-win64.zip"
+    f"releases/download/v{BINARY_RELEASE}/polycracker-ecu-v{BINARY_RELEASE}-win64.zip"
 )
 RELEASE_SHA256 = "3747B6649A9749E6BC7E95076CBFDDE88B7F10509B0C8E1BC23FBF38F8CF3E53"
-TRIAL_ENDPOINT = "https://portal.polycracker.dev/api/v1/trial-tune"
-INSTALL_DIR = Path.home() / ".polycracker-ecu" / f"v{__version__}"
+INSTALL_DIR = Path.home() / ".polycracker-ecu" / f"v{BINARY_RELEASE}"
 EXE_NAME = "Polycracker-ECU.exe"
 
 
@@ -31,14 +30,23 @@ def _sha256_file(path: Path) -> str:
     return h.hexdigest().upper()
 
 
-def _machine_hash() -> str:
-    raw = "|".join([
-        platform.system(),
-        platform.machine(),
-        platform.node(),
-        str(uuid.getnode()),
-    ])
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest().lower()
+def _is_v2_tune_envelope(path: Path) -> bool:
+    if path.name.lower().endswith(".poly.json"):
+        return True
+    if path.suffix.lower() != ".json":
+        return False
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    if not isinstance(data, dict):
+        return False
+    tune_envelope = data.get("tune_envelope")
+    return (
+        data.get("v") == 2
+        or data.get("format_version") == 2
+        or (isinstance(tune_envelope, dict) and tune_envelope.get("v") == 2)
+    )
 
 
 def cmd_tune(args: argparse.Namespace) -> int:
@@ -47,69 +55,39 @@ def cmd_tune(args: argparse.Namespace) -> int:
         print("Polycracker ECU is not installed yet. Run: polycracker-ecu install", file=sys.stderr)
         return 1
 
-    tune_dest = INSTALL_DIR / "tune.jwt"
-
     if args.file:
         src = Path(args.file).expanduser().resolve()
         if not src.exists():
             print(f"Tune file not found: {src}", file=sys.stderr)
             return 1
+        if _is_v2_tune_envelope(src):
+            proc = subprocess.run([str(exe_path), "load", str(src)], cwd=str(INSTALL_DIR))
+            return proc.returncode
+        tune_dest = INSTALL_DIR / "tune.jwt"
         shutil.copy2(src, tune_dest)
         print(f"Flashed custom tune -> {tune_dest}")
         return 0
 
-    payload = json.dumps({
-        "machine_hash": _machine_hash(),
-        "client_version": __version__,
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        TRIAL_ENDPOINT,
-        data=payload,
-        headers={"Content-Type": "application/json", "User-Agent": f"polycracker-ecu/{__version__}"},
-        method="POST",
+    print(
+        "The free 30-day Stage 2 Track Spec trial is provisioned automatically "
+        "the first time you run: polycracker-ecu run"
     )
-
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        if e.code == 409:
-            print("Free 30-day Stage 2 trial has expired for this machine.", file=sys.stderr)
-            print("Create a custom tune at: https://portal.polycracker.dev/dashboard/tuning-house", file=sys.stderr)
-        elif e.code == 429:
-            print("Trial rate limit reached for this network (max 3 machines per 30 days).", file=sys.stderr)
-        else:
-            print(f"Trial server returned HTTP {e.code}: {body}", file=sys.stderr)
-        return 1
-    except urllib.error.URLError as e:
-        print(f"Could not reach {TRIAL_ENDPOINT}: {e.reason}", file=sys.stderr)
-        return 1
-
-    tune_jwt = data.get("tune_jwt")
-    if not tune_jwt:
-        print(f"Unexpected response from trial server: {data}", file=sys.stderr)
-        return 1
-
-    tune_dest.write_text(tune_jwt, encoding="utf-8")
-    preset = data.get("preset_name", "Stage 2 - Track Spec")
-    expires = data.get("expires_at", "30 days")
-    print(f"Minted free trial tune: {preset}")
-    print(f"Expires: {expires}")
-    print(f"Saved to: {tune_dest}")
+    print(
+        "Paid tunes: sign in on the ECU dashboard and use Polycracker-ECU.exe sync, "
+        "or flash a map with: polycracker-ecu tune --file <path>"
+    )
     return 0
 
 
 def cmd_install(args: argparse.Namespace) -> int:
     if platform.system() != "Windows":
-        print("Polycracker ECU v1.1.1 binaries are currently Windows x64 only.", file=sys.stderr)
+        print(f"Polycracker ECU v{BINARY_RELEASE} binaries are currently Windows x64 only.", file=sys.stderr)
         return 1
 
     INSTALL_DIR.mkdir(parents=True, exist_ok=True)
-    zip_path = INSTALL_DIR / "polycracker-ecu-v1.1.1-win64.zip"
+    zip_path = INSTALL_DIR / f"polycracker-ecu-v{BINARY_RELEASE}-win64.zip"
 
-    print(f"Downloading Polycracker ECU v{__version__}...")
+    print(f"Downloading Polycracker ECU v{BINARY_RELEASE}...")
     try:
         urllib.request.urlretrieve(RELEASE_URL, zip_path)
     except Exception as e:
@@ -129,11 +107,11 @@ def cmd_install(args: argparse.Namespace) -> int:
         zf.extractall(INSTALL_DIR)
     zip_path.unlink(missing_ok=True)
 
-    print(f"Installed Polycracker ECU -> {INSTALL_DIR / EXE_NAME}")
-
-    if not args.no_trial:
-        print("Provisioning free 30-day Stage 2 Track Spec trial tune...")
-        return cmd_tune(argparse.Namespace(file=None))
+    print(f"Installed Polycracker ECU v{BINARY_RELEASE} -> {INSTALL_DIR / EXE_NAME}")
+    print(
+        "Run 'polycracker-ecu run' to start and automatically activate your "
+        "free 30-day Stage 2 Track Spec trial."
+    )
     return 0
 
 
@@ -155,12 +133,19 @@ def main() -> int:
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_install = sub.add_parser("install", help="Download, verify, and install Polycracker ECU.")
-    p_install.add_argument("--no-trial", action="store_true", help="Skip automatic 30-day Stage 2 trial tune minting.")
+    p_install = sub.add_parser(
+        "install",
+        help=f"Download, verify, and install Polycracker ECU v{BINARY_RELEASE}.",
+    )
+    p_install.add_argument(
+        "--no-trial",
+        action="store_true",
+        help="Ignored (kept for compatibility). Trial activates on 'polycracker-ecu run'.",
+    )
     p_install.set_defaults(func=cmd_install)
 
-    p_tune = sub.add_parser("tune", help="Mint a free 30-day Stage 2 trial tune or flash a custom tune.jwt.")
-    p_tune.add_argument("--file", help="Path to a custom tune.jwt downloaded from the Tuning House.")
+    p_tune = sub.add_parser("tune", help="Flash a tune file or show trial/sync instructions.")
+    p_tune.add_argument("--file", help="Path to tune.jwt, .poly.json, or a v2 JSON envelope from the Tuning House.")
     p_tune.set_defaults(func=cmd_tune)
 
     p_run = sub.add_parser("run", help="Start Polycracker-ECU.exe locally (forwards stdio and arguments).")

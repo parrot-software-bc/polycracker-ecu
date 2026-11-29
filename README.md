@@ -90,13 +90,13 @@ Nobody puts a locked, factory-stock fuel map on a built engine—so why let an o
 pip install polycracker-ecu
 ```
 
-2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` + provision your free 30-day Stage 2 Track Spec trial tune:**
+2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` (GitHub Release v1.1.1):**
 
 ```powershell
 polycracker-ecu install
 ```
 
-3. **Start the local ECU (System Tray / Universal Proxy / stdio MCP):**
+3. **Start the local ECU** — first launch automatically activates your free 30-day Stage 2 Track Spec trial (System Tray / Universal Proxy / stdio MCP):
 
 ```powershell
 polycracker-ecu run
@@ -123,7 +123,7 @@ Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to a
 
 ## 🎛️ The Tuning House & `tune.jwt`
 
-Out of the box, `polycracker-ecu install` provisions a free, balanced **30-day Stage 2 Track Spec** base tune so you can start testing locally right away—no signup required.
+Out of the box, the first `polycracker-ecu run` provisions a free, balanced **30-day Stage 2 Track Spec** base tune so you can start testing locally right away—no signup required.
 
 When you want explicit control over every parameter instead of black-box auto-magic:
 
