@@ -11,6 +11,13 @@
   <img width="380" height="200" src="https://glama.ai/mcp/servers/parrot-software-bc/polycracker-ecu/badge" alt="Polycracker ECU MCP server" />
 </a>
 
+**Live A/B Demo (Cursor + Local ECU at `127.0.0.1:8000`):** `0:00–0:17` Stock Bypass (`6,628 → 6,628` tokens) vs. `0:18–0:35` Stage 2 Tuning Active (`6,628 → 2,984` tokens, **54.9% reduction** in `290 ms`):
+
+
+https://github.com/user-attachments/assets/8fba4f31-07d5-4541-adf1-a08d9a9d7c19
+
+
+
 **Stop letting blind, one-size-fits-all pruners chop up your context and bill you for the wreckage.**
 
 Most context harnesses hand you a bloated middleware suite with a static trimmer—or worse, an opaque auto-router that uses a second AI model to *guess* which lines of your code and JSON don't matter. When lossy trimming drops a critical detail, their fallback is hoping the LLM notices and pays for a retrieval tool call. Instead, the model hallucinates, fails checks, and falls into **retry loops and extra agent turns**. Every extra turn re-sends conversation history, busts your KV-cache, and generates expensive output tokens—quietly **ballooning your monthly bill** even while a dashboard brags about 90% token savings.
