@@ -5,6 +5,11 @@
 [![Execution](https://img.shields.io/badge/Execution-100%25%20Local-2EA043?style=for-the-badge)](#universal-local-hookup)
 [![Interface](https://img.shields.io/badge/Interface-Proxy%20%2B%20MCP-6E40C9?style=for-the-badge)](#universal-local-hookup)
 [![License](https://img.shields.io/badge/License-MIT%20CLI%20%2F%20Proprietary-555555?style=for-the-badge)](#license)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-Listed-000000?style=for-the-badge)](https://registry.modelcontextprotocol.io/)
+
+<a href="https://glama.ai/mcp/servers/parrot-software-bc/polycracker-ecu">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/parrot-software-bc/polycracker-ecu/badge" alt="Polycracker ECU MCP server" />
+</a>
 
 **Stop letting blind, one-size-fits-all pruners chop up your context and bill you for the wreckage.**
 
