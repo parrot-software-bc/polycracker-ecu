@@ -11,13 +11,13 @@ from pathlib import Path
 
 from . import __version__
 
-BINARY_RELEASE = "1.1.1"
+BINARY_RELEASE = "1.2.1"
 
 RELEASE_URL = (
     "https://github.com/parrot-software-bc/polycracker-ecu/"
     f"releases/download/v{BINARY_RELEASE}/polycracker-ecu-v{BINARY_RELEASE}-win64.zip"
 )
-RELEASE_SHA256 = "3747B6649A9749E6BC7E95076CBFDDE88B7F10509B0C8E1BC23FBF38F8CF3E53"
+RELEASE_SHA256 = "A39B2E8C0771B5400BAFCE8463560A7D900C2F2BBCE66A8A44A4F097AC44CAD8"
 INSTALL_DIR = Path.home() / ".polycracker-ecu" / f"v{BINARY_RELEASE}"
 EXE_NAME = "Polycracker-ECU.exe"
 

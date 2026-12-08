@@ -58,7 +58,14 @@ MCP compression and mandatory agent routing apply to **local Python (`.py`) read
 
 ### V2 Tune Contract (v1.2+, backward compatible)
 
-**Engine release v1.2.0** adds an optional **V2 Tune Contract** inside the same `tune.jwt` format. Existing **V1** maps (8 Tier-1 macros + 36 Tier-2 micro-dials) load unchanged—no migration required.
+**Engine release v1.2.0** introduced the optional **V2 Tune Contract** inside the same `tune.jwt` format. **v1.2.1** is the current Windows binary—proxy stability, thinking-binding, and Live Dyno telemetry fixes on top of V2. Existing **V1** maps (8 Tier-1 macros + 36 Tier-2 micro-dials) load unchanged—no migration required.
+
+### What’s new in v1.2.1
+
+- **HTTP proxy stability** (Anthropic, OpenAI, Gemini): atomic tool-pair eviction, post-trim schema repair, lossless MCP schema fingerprinting with partial proxy fallback
+- **Anthropic extended thinking:** `drop_block` binding when thinking is enabled; safe strip of stray signed thinking blocks when it is off
+- **Live Dyno:** calibrated tool-payload token estimates; honest compression reporting on failed upstream requests (`bypass_reason` surfaced)
+- **Tray / bypass:** bypass state sync for Live Dyno and status keys
 
 | Tier | What you get |
 | :--- | :--- |
@@ -118,7 +125,7 @@ Nobody puts a locked, factory-stock fuel map on a built engine—so why let an o
 pip install polycracker-ecu
 ```
 
-2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` (GitHub Release v1.2.0):**
+2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` (GitHub Release v1.2.1):**
 
 ```powershell
 polycracker-ecu install
@@ -132,8 +139,8 @@ polycracker-ecu run
 
 *(Testing from a local clone? Run `pip install -e .` in step 1.)*
 
-> **Security Note — Unsigned `v1.2.0` Binary (SmartScreen / Defender / Smart App Control):**
-> `Polycracker-ECU.exe` is an unsigned initial release (no Authenticode code-signing certificate yet). `polycracker-ecu install` automatically verifies the download against the official SHA-256 checksum (`SHA256SUMS.txt` on GitHub Releases), and the `v1.2.0` hashes have been submitted to Microsoft Security Intelligence for analysis.
+> **Security Note — Unsigned `v1.2.1` Binary (SmartScreen / Defender / Smart App Control):**
+> `Polycracker-ECU.exe` is still unsigned (no Authenticode code-signing certificate yet). `polycracker-ecu install` automatically verifies the download against the official SHA-256 checksum (`SHA256SUMS.txt` on GitHub Releases). Submit the `v1.2.1` file hashes to Microsoft Security Intelligence after each release build.
 >
 > * **Windows SmartScreen:** Because the binary is unsigned, Windows may still show *"Windows protected your PC"* until the file builds download reputation. Click **More info → Run anyway** after verifying the SHA-256 hash.
 > * **Windows Defender:** If Defender still flags or quarantines `Polycracker-ECU.exe` while Microsoft's review propagates, allow it or add an exclusion for `%USERPROFILE%\.polycracker-ecu`.
@@ -147,7 +154,7 @@ Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to a
 | :---: | :---: |
 | ![IDE Auto-Wiring and MCP](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-autowire.png) | ![API Key Vault and Upstream URLs](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-vault.png) |
 
-#### Supported HTTP proxy routes (v1.2.0)
+#### Supported HTTP proxy routes (v1.2.1)
 
 Point clients at `http://127.0.0.1:8000`. Representative native routes:
 
@@ -171,7 +178,7 @@ When you want explicit control over every parameter instead of black-box auto-ma
 
 1. **Sign up for the Free $0 Sandbox:** Creating an account at **[Polycracker](https://portal.polycracker.dev/dashboard/tuning-house)** automatically places you on the **$0** Sandbox with **$5** in Polycracker credits—no credit card needed to explore.
 2. **Test-Drive the Tuning House & Polydyno Simulator:** Inside the Tuning House, you get full access to **8 Master ECU Sliders**, **36 Tier-2 Micro-Dials**, optional **V2 proxy/output** fields on upgraded maps, and the **two-way synced Raw JSON Map Editor**, paired with the **Polydyno Simulator** to preview token shred and knock risk before flashing.
-3. **Export Offline `tune.jwt` Maps (Paid Plans):** Exporting and downloading custom **Ed25519-signed `tune.jwt`** calibration files (Stage 1 Master Dials, Stage 2 +36 Micro-Dials, optional V2 tables, or Stage 3 Raw JSON + Auto-Renew) is available on paid subscription tiers. Legacy V1 tunes keep working on **v1.2.0**—once exported, your `tune.jwt` runs **100% offline** on your machine with no phone-home required.
+3. **Export Offline `tune.jwt` Maps (Paid Plans):** Exporting and downloading custom **Ed25519-signed `tune.jwt`** calibration files (Stage 1 Master Dials, Stage 2 +36 Micro-Dials, optional V2 tables, or Stage 3 Raw JSON + Auto-Renew) is available on paid subscription tiers. Legacy V1 tunes keep working on **v1.2.1**—once exported, your `tune.jwt` runs **100% offline** on your machine with no phone-home required.
 4. **Flash a Custom Map in Seconds:**
 
 ```powershell
