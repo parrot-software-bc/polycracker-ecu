@@ -26,7 +26,7 @@ Most context harnesses hand you a bloated middleware suite with a static trimmer
 
 We don't sell dashboard vanity metrics or ask you to take 95% claims on faith. Run it against your own repo, your own prompts, and your own provider invoice. Every byte in and every byte out is verifiable.
 
-It ships ready to rip out of the box with a free **30-day Stage 2 Track Spec base tune**—no account required. When you want full manual control instead of auto-magic guessing, sign up for a free **$0** Sandbox account (includes **$5** in Polycracker credits), open the **[Tuning House](https://portal.polycracker.dev/dashboard/tuning-house)** to test **8 macro sliders, 36 micro-dials, raw JSON trimming, and the live Polydyno Simulator**, and upgrade whenever you're ready to export custom offline **Ed25519-signed `tune.jwt`** maps.
+It ships ready to rip out of the box with a free **30-day Stage 2 Track Spec base tune**—no account required. When you want full manual control instead of auto-magic guessing, sign up for a free **$0** Sandbox account (includes **$5** in Polycracker credits), open the **[Tuning House](https://portal.polycracker.dev/dashboard/tuning-house)** to test **8 macro sliders, 36 micro-dials**, optional **V2 proxy/output tables** (see below), **raw JSON trimming**, and the **live Polydyno Simulator**, and upgrade whenever you're ready to export custom offline **Ed25519-signed `tune.jwt`** maps.
 
 ---
 
@@ -42,14 +42,30 @@ Polycracker ECU isn't locked to one IDE or one agent framework. Route any API cl
                     ▼                       ▼
 ┌──────────────────────────────────────────────────────────┐
 │  Polycracker-ECU.exe  (100% Local on Your Machine)       │
-│  • Deterministic AST-to-IR Compression                   │
-│  • Offline Ed25519-Signed tune.jwt Calibration Map       │
-│  • Knock Detection (Upfront Context-Drift Telemetry)     │
+│  • stdio MCP: Deterministic Python (.py) AST-to-IR       │
+│  • HTTP Proxy: OpenAI, Anthropic, Gemini, Ollama         │
+│  • Optional V2 proxy/output folding on chat traffic      │
+│  • Offline Ed25519-Signed tune.jwt + Knock Detection     │
 └──────────────────────────────┬───────────────────────────┘
-                               │ Compressed IR (Zero Extra LLM Burn)
+                               │ Tuned payloads (Zero Extra LLM Burn)
                                ▼
                    Your LLM Provider / Local Model
 ```
+
+### Python scope (`.py`)
+
+MCP compression and mandatory agent routing apply to **local Python (`.py`) reads** (for example `poly_read_compressed`). Other file types and typical IDE edits stay on native tools—no Live Dyno activity during non-Python work is expected and correct.
+
+### V2 Tune Contract (v1.2+, backward compatible)
+
+**Engine release v1.2.0** adds an optional **V2 Tune Contract** inside the same `tune.jwt` format. Existing **V1** maps (8 Tier-1 macros + 36 Tier-2 micro-dials) load unchanged—no migration required.
+
+| Tier | What you get |
+| :--- | :--- |
+| **V1 (base)** | Python AST intake/exhaust, Limp Mode when no valid tune, same Tuning House sliders you already use |
+| **V2 (optional)** | Macros `proxy_compression` and `output_compression`; micro tables `table_proxy`, `table_cmd`, and `table_guard` for schema dedup, command/search output folding, guards, cache-safe chunked history eviction, and batch-epoch aged snapshot folding |
+
+If V2 fields are absent, the ECU derives conservative defaults from your V1 macro map. When the engine is running, **`GET /health`** exposes effective V2 micros for diagnostics.
 
 ---
 
@@ -80,7 +96,7 @@ Overhead:         +7.3 ms deterministic AST-to-IR pass (0 secondary LLM tokens s
 | **Real Invoice Impact** | Loud headline claims ("60–95% fewer tokens") that often backfire via retry loops, extra turns, and higher bills | **Anti-hype, invoice-first**—verify exact token deltas and real provider billing on your own codebase |
 | **KV-Cache Protection** | Passive—warns about volatile prefixes without addressing prefix churn | **Prefix-aware**—treats per-turn tax and KV-cache prefix stability as core invoice drivers |
 | **Execution & Privacy** | Heavy middleware, cloud relays, or remote APIs | **100% local on your machine** via Universal Proxy + stdio MCP—zero cloud code upload |
-| **Calibration & Control** | Static, one-size-fits-all defaults or black-box auto-routing | **Explicit control**—you are the tuner with 8 macro sliders + 36 micro-dials exported as offline `tune.jwt` maps |
+| **Calibration & Control** | Static, one-size-fits-all defaults or black-box auto-routing | **Explicit control**—8 macro sliders + 36 micro-dials, plus optional **V2** proxy/output tables in offline `tune.jwt` maps |
 
 ---
 
@@ -89,7 +105,7 @@ Overhead:         +7.3 ms deterministic AST-to-IR pass (0 secondary LLM tokens s
 Nobody puts a locked, factory-stock fuel map on a built engine—so why let an opaque auto-router apply the same static trimmer across completely different workloads?
 
 * **Fragile Legacy Refactors:** Aggressive blind pruning strips comments, type hints, or structural cues, triggering context knock and expensive **retry loops** that erase any input-token savings. Flash a conservative **Daily Driver** tune to keep maximum structural fidelity.
-* **Noisy Agent & Tool Dumps:** Agents dumping massive raw JSON payloads and repetitive logs burn through context windows in minutes. Dial up **raw JSON trimming** and aggressive AST stripping to crush per-turn bloat.
+* **Noisy Agent & Tool Dumps:** Agents dumping massive raw JSON payloads and repetitive logs burn through context windows in minutes. Dial up **raw JSON trimming**, aggressive AST stripping, and optional **V2 proxy/output** folding on HTTP chat traffic to crush per-turn bloat—under your `tune.jwt`, not a black-box router.
 * **High-Frequency Multi-Turn Loops:** Unstable prompt prefixes destroy KV-cache hit rates and quietly inflate your bill. Tune your map to protect prefix stability while compressing the payload that actually changes.
 
 ---
@@ -102,7 +118,7 @@ Nobody puts a locked, factory-stock fuel map on a built engine—so why let an o
 pip install polycracker-ecu
 ```
 
-2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` (GitHub Release v1.1.1):**
+2. **Download, SHA-256 verify, and extract `Polycracker-ECU.exe` (GitHub Release v1.2.0):**
 
 ```powershell
 polycracker-ecu install
@@ -116,8 +132,8 @@ polycracker-ecu run
 
 *(Testing from a local clone? Run `pip install -e .` in step 1.)*
 
-> **Security Note — Unsigned `v1.1.1` Binary (SmartScreen / Defender / Smart App Control):**
-> `Polycracker-ECU.exe` is an unsigned initial release (no Authenticode code-signing certificate yet). `polycracker-ecu install` automatically verifies the download against the official SHA-256 checksum (`SHA256SUMS.txt` on GitHub Releases), and the `v1.1.1` hashes have been submitted to Microsoft Security Intelligence for analysis.
+> **Security Note — Unsigned `v1.2.0` Binary (SmartScreen / Defender / Smart App Control):**
+> `Polycracker-ECU.exe` is an unsigned initial release (no Authenticode code-signing certificate yet). `polycracker-ecu install` automatically verifies the download against the official SHA-256 checksum (`SHA256SUMS.txt` on GitHub Releases), and the `v1.2.0` hashes have been submitted to Microsoft Security Intelligence for analysis.
 >
 > * **Windows SmartScreen:** Because the binary is unsigned, Windows may still show *"Windows protected your PC"* until the file builds download reputation. Click **More info → Run anyway** after verifying the SHA-256 hash.
 > * **Windows Defender:** If Defender still flags or quarantines `Polycracker-ECU.exe` while Microsoft's review propagates, allow it or add an exclusion for `%USERPROFILE%\.polycracker-ecu`.
@@ -125,11 +141,25 @@ polycracker-ecu run
 
 ### One-Click IDE Auto-Wiring & Local Proxy Settings
 
-Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to auto-wire **Cursor** and **Windsurf** in one click, copy the **Universal MCP Config** for Zed, Cline, Continue, JetBrains, or Claude Desktop, and configure local **OpenAI, Anthropic, or Ollama** upstream URLs with keys stored strictly on disk in `vault.json`:
+Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to auto-wire **Cursor** and **Windsurf** in one click, copy the **Universal MCP Config** for Zed, Cline, Continue, JetBrains, or Claude Desktop, and configure local **OpenAI, Anthropic, Google Gemini, or Ollama** upstream URLs with keys stored strictly on disk in `vault.json`:
 
 | IDE Auto-Wiring & Universal MCP | Local API Key Vault & Upstream URLs |
 | :---: | :---: |
 | ![IDE Auto-Wiring and MCP](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-autowire.png) | ![API Key Vault and Upstream URLs](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-vault.png) |
+
+#### Supported HTTP proxy routes (v1.2.0)
+
+Point clients at `http://127.0.0.1:8000`. Representative native routes:
+
+| Provider | Routes |
+| :--- | :--- |
+| **OpenAI** | `POST /v1/chat/completions` and related `/v1/*` |
+| **Anthropic** | `POST /v1/messages` |
+| **Google Gemini** | `GET /v1beta/models`, `POST /v1beta/models/{model}:generateContent`, `POST /v1beta/models/{model}:streamGenerateContent`; `GET /v1/models` when only a Gemini key is vaulted |
+| **Ollama** | `POST /api/chat`, `POST /api/generate` |
+| **MCP (stdio)** | `poly_read_compressed`, `poly_compress_snippet`, and related tools—no API keys required |
+
+Vault Gemini under **Settings → API Key Vault** (`/dyno#vault`); optional `gemini_base_url` lives beside other upstream URLs (`/dyno#urls`).
 
 ---
 
@@ -140,8 +170,8 @@ Out of the box, the first `polycracker-ecu run` provisions a free, balanced **30
 When you want explicit control over every parameter instead of black-box auto-magic:
 
 1. **Sign up for the Free $0 Sandbox:** Creating an account at **[Polycracker](https://portal.polycracker.dev/dashboard/tuning-house)** automatically places you on the **$0** Sandbox with **$5** in Polycracker credits—no credit card needed to explore.
-2. **Test-Drive the Tuning House & Polydyno Simulator:** Inside the Tuning House, you get full access to **8 Master ECU Sliders**, **36 Tier-2 Micro-Dials**, and the **two-way synced Raw JSON Map Editor**, paired with the **Polydyno Simulator** to preview token shred and knock risk before flashing.
-3. **Export Offline `tune.jwt` Maps (Paid Plans):** Exporting and downloading custom **Ed25519-signed `tune.jwt`** calibration files (Stage 1 Master Dials, Stage 2 +36 Micro-Dials, or Stage 3 Raw JSON + Auto-Renew) is available on paid subscription tiers. Once exported, your `tune.jwt` runs **100% offline** on your machine—no phone-home required.
+2. **Test-Drive the Tuning House & Polydyno Simulator:** Inside the Tuning House, you get full access to **8 Master ECU Sliders**, **36 Tier-2 Micro-Dials**, optional **V2 proxy/output** fields on upgraded maps, and the **two-way synced Raw JSON Map Editor**, paired with the **Polydyno Simulator** to preview token shred and knock risk before flashing.
+3. **Export Offline `tune.jwt` Maps (Paid Plans):** Exporting and downloading custom **Ed25519-signed `tune.jwt`** calibration files (Stage 1 Master Dials, Stage 2 +36 Micro-Dials, optional V2 tables, or Stage 3 Raw JSON + Auto-Renew) is available on paid subscription tiers. Legacy V1 tunes keep working on **v1.2.0**—once exported, your `tune.jwt` runs **100% offline** on your machine with no phone-home required.
 4. **Flash a Custom Map in Seconds:**
 
 ```powershell
