@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.parrot-software-bc/polycracker-ecu",
+  "title": "Polycracker ECU",
+  "description": "Local-first deterministic token compression and context-drift telemetry for LLM and MCP payloads.",
+  "repository": {
+    "url": "https://github.com/parrot-software-bc/polycracker-ecu",
+    "source": "github"
+  },
+  "version": "1.2.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "polycracker-ecu",
+      "version": "1.2.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
