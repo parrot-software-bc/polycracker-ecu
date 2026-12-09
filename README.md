@@ -140,7 +140,7 @@ polycracker-ecu run
 *(Testing from a local clone? Run `pip install -e .` in step 1.)*
 
 > **Security Note — Unsigned `v1.2.1` Binary (SmartScreen / Defender / Smart App Control):**
-> `Polycracker-ECU.exe` is still unsigned (no Authenticode code-signing certificate yet). `polycracker-ecu install` automatically verifies the download against the official SHA-256 checksum (`SHA256SUMS.txt` on GitHub Releases). Submit the `v1.2.1` file hashes to Microsoft Security Intelligence after each release build.
+> `Polycracker-ECU.exe` is still unsigned (no Authenticode code-signing certificate yet). `polycracker-ecu install` downloads the GitHub Release zip and verifies it against the SHA-256 checksum pinned in the CLI (not a separate manifest on the Releases page). Submit the `v1.2.1` file hashes to Microsoft Security Intelligence after each release build.
 >
 > * **Windows SmartScreen:** Because the binary is unsigned, Windows may still show *"Windows protected your PC"* until the file builds download reputation. Click **More info → Run anyway** after verifying the SHA-256 hash.
 > * **Windows Defender:** If Defender still flags or quarantines `Polycracker-ECU.exe` while Microsoft's review propagates, allow it or add an exclusion for `%USERPROFILE%\.polycracker-ecu`.
