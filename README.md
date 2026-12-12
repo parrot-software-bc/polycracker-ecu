@@ -40,13 +40,13 @@ Polycracker ECU isn't locked to one IDE or one agent framework. Route any API cl
 └───────────────────┬──────────────────────┬───────────────┘
                     │ Universal Local Proxy │ stdio MCP
                     ▼                       ▼
-┌──────────────────────────────────────────────────────────┐
-│  Polycracker-ECU.exe  (100% Local on Your Machine)       │
-│  • stdio MCP: Deterministic Python (.py) AST-to-IR       │
-│  • HTTP Proxy: OpenAI, Anthropic, Gemini, Ollama         │
-│  • Optional V2 proxy/output folding on chat traffic      │
-│  • Offline Ed25519-Signed tune.jwt + Knock Detection     │
-└──────────────────────────────┬───────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│  Polycracker-ECU.exe  (100% Local on Your Machine)           │
+│  • stdio MCP: Deterministic Python (.py) AST-to-IR           │
+│  • HTTP Proxy: OpenAI, Anthropic, Gemini, Ollama, OpenRouter │
+│  • Optional V2 proxy/output folding on chat traffic          │
+│  • Offline Ed25519-Signed tune.jwt + Knock Detection         │
+└──────────────────────────────┬───────────────────────────────┘
                                │ Tuned payloads (Zero Extra LLM Burn)
                                ▼
                    Your LLM Provider / Local Model
@@ -148,11 +148,13 @@ polycracker-ecu run
 
 ### One-Click IDE Auto-Wiring & Local Proxy Settings
 
-Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to auto-wire **Cursor** and **Windsurf** in one click, copy the **Universal MCP Config** for Zed, Cline, Continue, JetBrains, or Claude Desktop, and configure local **OpenAI, Anthropic, Google Gemini, or Ollama** upstream URLs with keys stored strictly on disk in `vault.json`:
+Open the **Settings** tab inside the local ECU dashboard (`127.0.0.1:8000`) to auto-wire **Cursor** and **Windsurf** in one click, copy the **Universal MCP Config** for Zed, Cline, Continue, JetBrains, or Claude Desktop, and configure local **OpenAI, Anthropic, Google Gemini, Ollama, or OpenRouter** upstream URLs with keys stored strictly on disk in `vault.json`:
 
 | IDE Auto-Wiring & Universal MCP | Local API Key Vault & Upstream URLs |
 | :---: | :---: |
 | ![IDE Auto-Wiring and MCP](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-autowire.png) | ![API Key Vault and Upstream URLs](https://raw.githubusercontent.com/parrot-software-bc/polycracker-ecu/main/assets/ecu-settings-vault.png) |
+
+> **OpenRouter:** Just set your OpenAI upstream URL in `/dyno#urls` to `https://openrouter.ai/api/v1` *(include `/v1`)*. Your existing OpenRouter key, `provider/model` slugs, streaming, and Zero Data Retention (`"provider": {"zdr": true}`) settings pass straight through locally.
 
 #### Supported HTTP proxy routes (v1.2.1)
 
@@ -161,6 +163,7 @@ Point clients at `http://127.0.0.1:8000`. Representative native routes:
 | Provider | Routes |
 | :--- | :--- |
 | **OpenAI** | `POST /v1/chat/completions` and related `/v1/*` |
+| **OpenRouter** | `POST /v1/chat/completions` via **OpenAI Upstream Base URL** `https://openrouter.ai/api/v1` (OpenAI-compatible; OpenRouter model slugs in `model`) |
 | **Anthropic** | `POST /v1/messages` |
 | **Google Gemini** | `GET /v1beta/models`, `POST /v1beta/models/{model}:generateContent`, `POST /v1beta/models/{model}:streamGenerateContent`; `GET /v1/models` when only a Gemini key is vaulted |
 | **Ollama** | `POST /api/chat`, `POST /api/generate` |
